@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Client (build Vite) ----
-FROM node:20-bookworm AS client
+FROM node:24-bookworm AS client
 WORKDIR /build
 ENV NODE_OPTIONS=--max-old-space-size=4096
 # Front en same-origin : l'API est appelée en relatif (/api), servie par Express.
@@ -14,7 +14,7 @@ COPY client/ .
 RUN npm run build
 
 # ---- Dépendances serveur (outils de compilation = assurance si un prebuild natif manque) ----
-FROM node:20-bookworm AS deps
+FROM node:24-bookworm AS deps
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 make g++ \
     && rm -rf /var/lib/apt/lists/*
@@ -23,7 +23,7 @@ COPY server/package*.json ./
 RUN npm ci --omit=dev
 
 # ---- Runtime ----
-FROM node:20-bookworm-slim
+FROM node:24-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=deps /app/node_modules ./node_modules
